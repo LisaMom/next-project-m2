@@ -1,10 +1,13 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+
   turbopack: {
+    root: process.cwd(),
+
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
@@ -12,27 +15,27 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // configure image
-  images:{
-    remotePatterns:[
+
+  images: {
+    remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'cdn.shadcnbloks.com'      
-      },
-       {
-        protocol: 'https',
-        hostname: 'cdn.dummyjson.com'      
+        protocol: "https",
+        hostname: "cdn.shadcnblocks.com",
       },
       {
-        protocol: 'https',
-        hostname: 'i.pinimg.com',
+        protocol: "https",
+        hostname: "cdn.dummyjson.com",
       },
       {
-        protocol: 'https',
-        hostname: 'encrypted-tbn0.gstatic.com',
-      }
-    ]
-  }
+        protocol: "https",
+        hostname: "i.pinimg.com",
+      },
+      {
+        protocol: "https",
+        hostname: "encrypted-tbn0.gstatic.com",
+      },
+    ],
+  },
 };
 
 export default nextConfig;
