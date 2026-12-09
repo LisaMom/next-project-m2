@@ -1,35 +1,44 @@
 
 import { NextRequest, NextResponse } from "next/server";
+import { saveDevUser } from "@/lib/devAuthStore";
 
 export async function POST(request: NextRequest) {
   try {
-    const baseUrl = process.env.ISHOP_URL;
+    const baseUrl =
+      process.env.DUMMY_BASE_URL ?? process.env.NEXT_PUBLIC_DUMMY_BASE_URL;
     if (!baseUrl) {
       return NextResponse.json(
-        { message: "ISHOP_URL is not configured" },
+        { message: "DUMMY_BASE_URL is not configured" },
         { status: 500 },
       );
     }
 
     const registerData = await request.json();
-    const { confirmPassword: _confirmPassword, ...rest } = registerData;
+    const {
+      confirmPassword: _confirmPassword,
+      username,
+      email,
+      password,
+      phoneNumber,
+      profile,
+    } = registerData;
+
     const payload = {
-      ...rest,
-      address: rest.address ?? {},
+      username,
+      email,
+      password,
+      phone: phoneNumber,
+      image: profile,
     };
 
-    // logic of register to server
-    const response = await fetch(
-      `${baseUrl}/users/user-signup?emailVerified=true`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(15000),
+    const response = await fetch(`${baseUrl}/users/add`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15000),
+    });
 
     const rawText = await response.text();
     let responseData: Record<string, unknown>;
@@ -46,6 +55,17 @@ export async function POST(request: NextRequest) {
       if (errObj?.description) {
         responseData.message = errObj.description;
       }
+    }
+
+    if (response.ok && username && email && password) {
+      saveDevUser({
+        id: (responseData.id as number | string | undefined) ?? Date.now(),
+        username,
+        email,
+        password,
+        phoneNumber,
+        profile,
+      });
     }
 
     return NextResponse.json(responseData, { status: response.status });

@@ -1,11 +1,17 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   BarChart3,
   ClipboardList,
   HelpCircle,
   LayoutDashboard,
   Settings,
+  Table,
 } from "lucide-react";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 import {
   Breadcrumb,
@@ -32,12 +38,11 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import Link from "next/link";
+
 type NavItem = {
   label: string;
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   href: string;
-  isActive?: boolean;
 };
 
 type NavGroup = {
@@ -58,7 +63,7 @@ type SidebarData = {
 
 const sidebarData: SidebarData = {
   logo: {
-    src: "https://cdn.shadcnblocks.com/shadcnblocks/block/logos/shadcnblocks-logo.svg",
+    src: "https://shadcnblocks.com",
     alt: "Shadcnblocks",
     title: "Shadcnblocks",
     description: "Build your app",
@@ -71,11 +76,27 @@ const sidebarData: SidebarData = {
           label: "Dashboard",
           icon: LayoutDashboard,
           href: "/dashboard",
-          isActive: true,
         },
-        { label: "Team", icon: ClipboardList, href: "/dashboard/team" },
-        { label: "User", icon: BarChart3, href: "/dashboard/users" },
-        { label: "Products", icon: BarChart3, href: "/dashboard/products" },
+        {
+          label: "Team",
+          icon: ClipboardList,
+          href: "/dashboard/team",
+        },
+        {
+          label: "User",
+          icon: BarChart3,
+          href: "/dashboard/users",
+        },
+        {
+          label: "Products",
+          icon: BarChart3,
+          href: "/dashboard/products",
+        },
+        {
+          label: "Data Table",
+          icon: Table,
+          href: "/dashboard/data-table",
+        },
       ],
     },
   ],
@@ -92,20 +113,22 @@ const SidebarLogo = ({ logo }: { logo: SidebarData["logo"] }) => {
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <SidebarMenuButton size="lg">
-          <div className="flex aspect-square size-8 items-center justify-center rounded-sm bg-primary">
-            <img
-              src={logo.src}
-              alt={logo.alt}
-              className="size-6 text-primary-foreground invert dark:invert-0"
-            />
-          </div>
-          <div className="flex flex-col gap-0.5 leading-none">
-            <span className="font-medium">{logo.title}</span>
-            <span className="text-xs text-muted-foreground">
-              {logo.description}
-            </span>
-          </div>
+        <SidebarMenuButton size="lg" asChild>
+          <Link href="/">
+            <div className="flex aspect-square size-8 items-center justify-center rounded-sm bg-primary">
+              <img
+                src={logo.src}
+                alt={logo.alt}
+                className="size-6 text-primary-foreground invert dark:invert-0"
+              />
+            </div>
+            <div className="flex flex-col gap-0.5 leading-none">
+              <span className="font-medium">{logo.title}</span>
+              <span className="text-xs text-muted-foreground">
+                {logo.description}
+              </span>
+            </div>
+          </Link>
         </SidebarMenuButton>
       </SidebarMenuItem>
     </SidebarMenu>
@@ -113,12 +136,12 @@ const SidebarLogo = ({ logo }: { logo: SidebarData["logo"] }) => {
 };
 
 const AppSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
+  const pathname = usePathname();
+
   return (
     <Sidebar {...props}>
       <SidebarHeader>
-        <Link href={'/'}>
-          <SidebarLogo logo={sidebarData.logo} />
-        </Link>
+        <SidebarLogo logo={sidebarData.logo} />
       </SidebarHeader>
       <SidebarContent>
         {sidebarData.navGroups.map((group) => (
@@ -126,11 +149,21 @@ const AppSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
             <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {group.items.map((item) => (
-                  <SidebarMenuItem key={item.label}>
-                    <SidebarMenuButton isActive={item.isActive} render={<Link href={item.href} />}>{item.label}</SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname === item.href;
+
+                  return (
+                    <SidebarMenuItem key={item.label}>
+                      <SidebarMenuButton isActive={isActive} asChild>
+                        <Link href={item.href}>
+                          <Icon className="size-4" />
+                          <span>{item.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  );
+                })}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
@@ -141,11 +174,20 @@ const AppSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
           <SidebarGroupLabel>{sidebarData.footerGroup.title}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {sidebarData.footerGroup.items.map((item) => (
-                <SidebarMenuItem key={item.label}>
-                    <SidebarMenuButton render={<Link href={item.href} />}>{item.label}</SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {sidebarData.footerGroup.items.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <SidebarMenuItem key={item.label}>
+                    <SidebarMenuButton asChild>
+                      <Link href={item.href}>
+                        <Icon className="size-4" />
+                        <span>{item.label}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
@@ -155,24 +197,29 @@ const AppSidebar = ({ ...props }: React.ComponentProps<typeof Sidebar>) => {
   );
 };
 
-interface SidebarComponentProps {
+interface DashboardLayoutProps {
   className?: string;
+  children: React.ReactNode;
+  users?: React.ReactNode;
+  team?: React.ReactNode;
+  product?: React.ReactNode;
 }
 
-export default function DashboardLayout(
-  {
-    className,
-    children,
-    users,
-    team,
-    product
-  }: {
-    className?: string,
-    children: React.ReactNode,
-    users: React.ReactNode,
-    team: React.ReactNode,
-    product: React.ReactNode
-  }) {
+export default function DashboardLayout({
+  className,
+  children,
+  users,
+  team,
+  product,
+}: DashboardLayoutProps) {
+  const pathname = usePathname();
+
+  // Format current route for the breadcrumb title
+  const currentSegment = pathname?.split("/").pop() || "Dashboard";
+  const pageTitle =
+    currentSegment.charAt(0).toUpperCase() +
+    currentSegment.slice(1).replace("-", " ");
+
   return (
     <SidebarProvider className={cn(className)}>
       <AppSidebar />
@@ -186,17 +233,16 @@ export default function DashboardLayout(
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="#">Overview</BreadcrumbLink>
+                <BreadcrumbLink href="/dashboard">Overview</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
-                <BreadcrumbPage>Dashboard</BreadcrumbPage>
+                <BreadcrumbPage>{pageTitle}</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
         </header>
-        <div className="flex flex-1 flex-col gap-4 p-4 ">
-          {/* <div className="min-h-screen flex-1 rounded-xl bg-muted/50 md:min-h-min" /> */}
+        <div className="flex flex-1 flex-col gap-4 p-4">
           {product}
           {team}
           {users}
@@ -205,4 +251,4 @@ export default function DashboardLayout(
       </SidebarInset>
     </SidebarProvider>
   );
-};
+}

@@ -35,7 +35,11 @@ const registerSchema = z
 
     confirmPassword: z
       .string()
-      .min(1, "Please confirm your password"),
+      .min(8, "Please confirm your password")
+      .regex(
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/,
+        "Password must include uppercase, lowercase, number, and special character"
+      ),
 
     profile: z
       .string()
